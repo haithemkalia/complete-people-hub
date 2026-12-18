@@ -161,7 +161,8 @@ export async function handleApi(request) {
 // "/" et chemins sans extension : application si la session est valide, sinon page de connexion.
 export async function handleAppShell(request) { const user = await requestUser(request); return user ? privatePage("app.html") : loginPage(); }
 export async function handleAppHtml(request) { const user = await requestUser(request); return user ? privatePage("app.html") : redirectHome(); }
-export async function handleTresorerie(request) { const user = await requestUser(request); return user ? privatePage("tresorerie.html") : redirectHome(); }
+// Sans session par cookie, la page de connexion reçoit « next=tresorerie » pour rouvrir la trésorerie avec le jeton de session.
+export async function handleTresorerie(request) { const user = await requestUser(request); return user ? privatePage("tresorerie.html") : new Response(null, { status: 302, headers: { Location: "/?next=tresorerie", "Cache-Control": "no-store" } }); }
 export async function handleFallback(request) {
   const path = new URL(request.url).pathname;
   if (/\.[A-Za-z0-9]+$/.test(path)) return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
