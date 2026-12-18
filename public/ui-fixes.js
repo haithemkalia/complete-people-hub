@@ -265,7 +265,9 @@
   /* ---------- 4 bis. Filtre « Type prestation » de la liste des prestations ---------- */
   var PR_TYPES = ['Epilation radicale', 'Esthetique', 'Minceur', 'Rejuvenation', 'Silhouette', 'Visage'];
   var PR_ALL = 'Tout les types';
-  var prType = '';
+  var prType = '', prQuery = '';
+  var PR_SEARCH = 'Entrer un mot clé et choisissez dans la liste';
+  function prSearchInput() { return document.querySelector('#v-pr input[data-pr-search]'); }
   function prTypeSelect() { return document.querySelector('#v-pr select[aria-label="' + PR_ALL + '"]'); }
   function prTypeList() {
     var list = PR_TYPES.slice(), seen = list.map(norm);
@@ -283,13 +285,34 @@
     var kids = [].slice.call(grid.children);
     var cols = kids.filter(function (k) { return k.tagName === 'B'; }).length;
     if (!cols) return;
-    var want = norm(prType);
+    var want = norm(prType), words = String(prQuery).split(/\s+/).map(norm).filter(Boolean);
     for (var i = cols; i + cols <= kids.length; i += cols) {
       var show = !want || norm(kids[i + 1].textContent) === want;
+      // Recherche rapide : mot clé cherché dans le type, le libellé, la durée, le nombre de séances et le prix.
+      if (show && words.length) {
+        var hay = norm(kids.slice(i + 1, i + 6).map(function (c) { return c.textContent; }).join(' '));
+        show = words.every(function (w) { return hay.indexOf(w) > -1; });
+      }
       for (var j = i; j < i + cols; j++) kids[j].style.display = show ? '' : 'none';
     }
   }
+  // Le bandeau « RECHERCHE RAPIDE » (simple texte à l'origine) devient un vrai champ de saisie.
+  function fixPrestationSearch() {
+    $$('#v-pr div.in').forEach(function (d) {
+      if (d.children.length || (d.textContent || '').trim() !== PR_SEARCH) return;
+      var i = document.createElement('input');
+      i.type = 'search'; i.className = 'in legacy-input'; i.placeholder = PR_SEARCH; i.autocomplete = 'off';
+      i.setAttribute('data-pr-search', '1'); i.setAttribute('aria-label', 'Recherche rapide');
+      i.style.cssText = d.style.cssText;
+      i.value = prQuery;
+      d.replaceWith(i);
+    });
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target === prSearchInput()) { prQuery = e.target.value; applyPrestationFilter(); }
+  });
   function fixPrestationFilter() {
+    fixPrestationSearch();
     var sel = prTypeSelect();
     if (!sel) return;
     var list = prTypeList();
