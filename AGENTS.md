@@ -37,5 +37,6 @@ use the editor.
 - **Database access goes through `db.server.ts`**, which translates the original MySQL statements and calls the `crm_exec` database function with the service role; new queries must use `pool.query` / `getConnection`, not the Data API, so transactions stay atomic.
 - **Transactions are replayed.** Inside `beginTransaction`…`commit`, each write is dry-run and the whole batch is committed in one call under the `crm_tx_lock` lease; never hold state between requests.
 - **Sign-in is the app's own** (login + password in `relooking_auth_users`, scrypt hashes, HMAC session cookie signed with `RELOOKING_SESSION_SECRET`), because employees have logins without email addresses and are managed from the HR screen; do not swap in Lovable Auth or Supabase Auth.
+- **The login page falls back to the session token** (`Authorization: Bearer`, kept in `localStorage`) when the browser drops the session cookie, as in the embedded preview; keep both paths working, because the cookie alone locks users out there.
 - **Tables have RLS on and no policies**: only server code reaches them; never add browser-side queries.
 - **Text columns use the `crm_ci` collation** (case- and accent-insensitive, like the original database); `LIKE` is rewritten to `crm_fold(...)` by the translator.
