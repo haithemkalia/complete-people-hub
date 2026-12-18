@@ -262,6 +262,59 @@
   });
 
 
+  /* ---------- 4 bis. Filtre « Type prestation » de la liste des prestations ---------- */
+  var PR_TYPES = ['Epilation radicale', 'Esthetique', 'Minceur', 'Rejuvenation', 'Silhouette', 'Visage'];
+  var PR_ALL = 'Tout les types';
+  var prType = '';
+  function prTypeSelect() { return document.querySelector('#v-pr select[aria-label="' + PR_ALL + '"]'); }
+  function prTypeList() {
+    var list = PR_TYPES.slice(), seen = list.map(norm);
+    var items = window.PRM && window.PRM.items;
+    (Array.isArray(items) ? items : []).forEach(function (x) {
+      var t = String((x && x.type) || '').trim();
+      if (t && seen.indexOf(norm(t)) < 0) { seen.push(norm(t)); list.push(t); }
+    });
+    return list;
+  }
+  // Affiche uniquement les prestations du type choisi (toutes si « Tout les types »).
+  function applyPrestationFilter() {
+    var grid = document.querySelector('#v-pr .gt');
+    if (!grid) return;
+    var kids = [].slice.call(grid.children);
+    var cols = kids.filter(function (k) { return k.tagName === 'B'; }).length;
+    if (!cols) return;
+    var want = norm(prType);
+    for (var i = cols; i + cols <= kids.length; i += cols) {
+      var show = !want || norm(kids[i + 1].textContent) === want;
+      for (var j = i; j < i + cols; j++) kids[j].style.display = show ? '' : 'none';
+    }
+  }
+  function fixPrestationFilter() {
+    var sel = prTypeSelect();
+    if (!sel) return;
+    var list = prTypeList();
+    if (sel.dataset.prTypes !== list.join('|')) {
+      sel.innerHTML = '';
+      [PR_ALL].concat(list).forEach(function (t, i) {
+        var o = document.createElement('option');
+        o.value = i === 0 ? '' : t; o.textContent = t; sel.appendChild(o);
+      });
+      sel.dataset.prTypes = list.join('|');
+      sel.dataset.uifx = '1';
+      sel.value = list.indexOf(prType) > -1 ? prType : '';
+      prType = sel.value;
+    }
+    applyPrestationFilter();
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target === prTypeSelect()) { prType = e.target.value; applyPrestationFilter(); }
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#v-pr .bn');
+    var sel = b && /Filtrer la recherche/.test(b.textContent || '') ? prTypeSelect() : null;
+    if (sel) { prType = sel.value; applyPrestationFilter(); }
+  });
+
   /* ---------- 6. Autorisations des employés ---------- */
   var styleTag = document.createElement('style');
   styleTag.textContent =
@@ -351,6 +404,7 @@
     try { realizeDateInputs(root); } catch (e) { console.warn('ui-fixes dates', e); }
     try { realizeFakeDates(root); } catch (e) { console.warn('ui-fixes fake dates', e); }
     try { upgradeAuditFilters(root); } catch (e) { console.warn('ui-fixes filters', e); }
+    try { fixPrestationFilter(); } catch (e) { console.warn('ui-fixes prestations', e); }
     try { bindPermForms(); lockAgendas(); hideForbiddenLinks(); } catch (e) { console.warn('ui-fixes perms', e); }
     // La fonction filtre ne doit pas masquer les lignes déjà filtrées après re-rendu : on réapplique.
     var any = document.querySelector('.v.on [data-audit-filter]');
