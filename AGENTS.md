@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Relooking CRM (imported app)
+
+- **Ported, not rewritten.** `src/lib/crm/*` is the original Express/MySQL server moved over unchanged; keep handlers, SQL and response shapes as they are, because the browser code depends on them byte for byte.
+- **Screens are served as raw HTML.** `/` and extensionless paths return the original login page or app shell from server handlers; do not rebuild them as React pages or restyle them, the owner requires the look to stay identical.
+- **Protected files live in the private storage bucket `crm-private`** (`app.html`, `tresorerie.html`, `official-db.json`, `invoice-facts.json`), never in `public/` or the repo: they embed customer data and are only served after the session check.
+- **Database access goes through `db.server.ts`**, which translates the original MySQL statements and calls the `crm_exec` database function with the service role; new queries must use `pool.query` / `getConnection`, not the Data API, so transactions stay atomic.
+- **Transactions are replayed.** Inside `beginTransaction`…`commit`, each write is dry-run and the whole batch is committed in one call under the `crm_tx_lock` lease; never hold state between requests.
+- **Sign-in is the app's own** (login + password in `relooking_auth_users`, scrypt hashes, HMAC session cookie signed with `RELOOKING_SESSION_SECRET`), because employees have logins without email addresses and are managed from the HR screen; do not swap in Lovable Auth or Supabase Auth.
+- **Tables have RLS on and no policies**: only server code reaches them; never add browser-side queries.
+- **Text columns use the `crm_ci` collation** (case- and accent-insensitive, like the original database); `LIKE` is rewritten to `crm_fold(...)` by the translator.

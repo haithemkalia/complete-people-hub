@@ -1,0 +1,93 @@
+[
+ {
+  "capability": "code: interface CRM (app.html, tresorerie.html, scripts, theme)",
+  "source": "archive",
+  "outcome": "migrated unchanged",
+  "status": "verified",
+  "next_action": "none (pixel comparison against the original on 18 screens, desktop and mobile)"
+ },
+ {
+  "capability": "code: API Express /api/*",
+  "source": "server.js, business.js, cash.js",
+  "outcome": "ported to server routes",
+  "status": "verified",
+  "next_action": "none (59 reads and ~150 writes identical to the original in preview); re-check after publish"
+ },
+ {
+  "capability": "schema: MySQL crm_* / relooking_* tables",
+  "source": "server.js, business.js, cash.js migrations",
+  "outcome": "migrated to Lovable Cloud",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "records: clients, services, appointments, invoices, items, payments, cash ledger, advances, expenses",
+  "source": "database/managed-export.json (13/12/2026), data/official-db.json, data/cash-ledger.json (to 14/12/2026)",
+  "outcome": "migrated",
+  "status": "verified",
+  "next_action": "records created in the old app after the export date are not in the archive: ask the user for a fresh export if any"
+ },
+ {
+  "capability": "auth identities: 6 employee accounts (login, role, permissions)",
+  "source": "relooking_auth_users",
+  "outcome": "migrated without password hashes",
+  "status": "pending",
+  "next_action": "user sets the administrator password (secure form), then sets each employee password from the HR screen"
+ },
+ {
+  "capability": "auth mechanism: login + password managed in HR screen",
+  "source": "server.js",
+  "outcome": "kept as the app's own sign-in (no email addresses exist; user requirement)",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "authorization: per-employee permissions",
+  "source": "permissions.js",
+  "outcome": "migrated",
+  "status": "verified",
+  "next_action": "none (original permission tests pass; employee checks identical)"
+ },
+ {
+  "capability": "uploaded file bytes",
+  "source": "none detected",
+  "outcome": "n/a",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "external providers",
+  "source": "none (Google Fonts stylesheet only)",
+  "outcome": "n/a",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "public endpoints / PWA (sw.js, manifest, /api/health)",
+  "source": "server.js",
+  "outcome": "migrated",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "secrets",
+  "source": "RELOOKING_ADMIN_PASSWORD, RELOOKING_SESSION_SECRET",
+  "outcome": "session secret generated; admin password entered by the user",
+  "status": "pending",
+  "next_action": "user fills the secure form"
+ },
+ {
+  "capability": "cutover / publish",
+  "source": "Manus WebDev",
+  "outcome": "publish on Lovable",
+  "status": "pending",
+  "next_action": "publish, verify on the published address"
+ },
+ {
+  "capability": "known differences",
+  "source": "-",
+  "outcome": "appointments starting at the same minute are listed by id (the original order was arbitrary)",
+  "status": "accepted",
+  "next_action": "none"
+ }
+]

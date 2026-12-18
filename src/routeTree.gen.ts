@@ -10,33 +10,91 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
+import { Route as AppDothtmlRouteImport } from './routes/app[.]html'
+import { Route as TresorerieRouteImport } from './routes/tresorerie'
+import { Route as TresorerieDothtmlRouteImport } from './routes/tresorerie[.]html'
+import { Route as ApiSplatRouteImport } from './routes/api/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppDothtmlRoute = AppDothtmlRouteImport.update({
+  id: '/app.html',
+  path: '/app.html',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TresorerieRoute = TresorerieRouteImport.update({
+  id: '/tresorerie',
+  path: '/tresorerie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TresorerieDothtmlRoute = TresorerieDothtmlRouteImport.update({
+  id: '/tresorerie.html',
+  path: '/tresorerie.html',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSplatRoute = ApiSplatRouteImport.update({
+  id: '/api/$',
+  path: '/api/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/app.html': typeof AppDothtmlRoute
+  '/tresorerie': typeof TresorerieRoute
+  '/tresorerie.html': typeof TresorerieDothtmlRoute
+  '/api/$': typeof ApiSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/app.html': typeof AppDothtmlRoute
+  '/tresorerie': typeof TresorerieRoute
+  '/tresorerie.html': typeof TresorerieDothtmlRoute
+  '/api/$': typeof ApiSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/app.html': typeof AppDothtmlRoute
+  '/tresorerie': typeof TresorerieRoute
+  '/tresorerie.html': typeof TresorerieDothtmlRoute
+  '/api/$': typeof ApiSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/$' | '/app.html' | '/tresorerie' | '/tresorerie.html' | '/api/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/$' | '/app.html' | '/tresorerie' | '/tresorerie.html' | '/api/$'
+  id:
+    | '__root__'
+    | '/'
+    | '/$'
+    | '/app.html'
+    | '/tresorerie'
+    | '/tresorerie.html'
+    | '/api/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
+  AppDothtmlRoute: typeof AppDothtmlRoute
+  TresorerieRoute: typeof TresorerieRoute
+  TresorerieDothtmlRoute: typeof TresorerieDothtmlRoute
+  ApiSplatRoute: typeof ApiSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +106,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app.html': {
+      id: '/app.html'
+      path: '/app.html'
+      fullPath: '/app.html'
+      preLoaderRoute: typeof AppDothtmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tresorerie': {
+      id: '/tresorerie'
+      path: '/tresorerie'
+      fullPath: '/tresorerie'
+      preLoaderRoute: typeof TresorerieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tresorerie.html': {
+      id: '/tresorerie.html'
+      path: '/tresorerie.html'
+      fullPath: '/tresorerie.html'
+      preLoaderRoute: typeof TresorerieDothtmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/$': {
+      id: '/api/$'
+      path: '/api/$'
+      fullPath: '/api/$'
+      preLoaderRoute: typeof ApiSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
+  AppDothtmlRoute: AppDothtmlRoute,
+  TresorerieRoute: TresorerieRoute,
+  TresorerieDothtmlRoute: TresorerieDothtmlRoute,
+  ApiSplatRoute: ApiSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
