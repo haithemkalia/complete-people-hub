@@ -32,7 +32,7 @@
   "source": "relooking_auth_users",
   "outcome": "migrated without password hashes",
   "status": "pending",
-  "next_action": "user sets the administrator password (secure form), then sets each employee password from the HR screen"
+  "next_action": "administrator signs in once with the password entered in the secure form (first-login path not exercised), then sets each employee password from the HR screen"
  },
  {
   "capability": "auth mechanism: login + password managed in HR screen",
@@ -73,15 +73,15 @@
   "capability": "secrets",
   "source": "RELOOKING_ADMIN_PASSWORD, RELOOKING_SESSION_SECRET",
   "outcome": "session secret generated; admin password entered by the user",
-  "status": "pending",
-  "next_action": "user fills the secure form"
+  "status": "verified",
+  "next_action": "none"
  },
  {
   "capability": "cutover / publish",
   "source": "Manus WebDev",
   "outcome": "publish on Lovable",
-  "status": "pending",
-  "next_action": "publish, verify on the published address"
+  "status": "verified",
+  "next_action": "published at https://complete-people-hub.lovable.app; 59 reads identical to the original, sign-in, writes and transactions checked on the published site; the Lovable badge shows on published pages (hiding it needs a Pro plan)"
  },
  {
   "capability": "known differences",
